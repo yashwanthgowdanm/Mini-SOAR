@@ -1,52 +1,43 @@
-# 🛡️ Mini-SOAR: Automated Identity Threat Detection System
+# Mini-SOAR
 
-![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
-![License](https://img.shields.io/badge/License-MIT-green.svg)
-![Status](https://img.shields.io/badge/Status-Prototype-orange.svg)
+Reads a sign-in log, catches three kinds of account attack, and shows how much an automatic response would have stopped.
 
-**Mini-SOAR** is a lightweight Security Orchestration, Automation, and Response (SOAR) engine built in Python. It simulates a Security Operations Center (SOC) environment by ingesting synthetic authentication logs, detecting advanced identity-based attacks, and executing automated mitigation strategies to neutralize threats in real-time.
+**Live demo:** https://yashwanthgowdanm.github.io/Mini-SOAR/
 
-## 🚀 Project Overview
+## What it catches
 
-In modern cybersecurity, identity is the new perimeter. Traditional static firewalls often fail to detect behavioral anomalies like "MFA Fatigue" or "Impossible Travel." This project bridges that gap by using statistical analysis and geokinetic calculations to identify and block threats automatically.
+| Attack | Rule (adjustable on the site) | Simulated response |
+|---|---|---|
+| Password spraying | More than 10 accounts fail from one address within 10 minutes | Block the address |
+| MFA fatigue | 5 refused prompts for one account within 10 minutes | Pause the account and its prompts |
+| Impossible travel | Two sign-ins over 100 miles apart that need more than 500 mph | End the session and block that address for the user |
 
-### Key Features
-* **Synthetic Log Generator:** Uses `Faker` to create realistic enterprise authentication traffic (Login Success/Fail, MFA Request/Deny).
-* **Impossible Travel Detection:** Calculates the velocity between logins using the **Haversine Formula** to detect physically impossible movement (>500 mph).
-* **MFA Fatigue Detection:** Identifies "MFA Bombing" attacks by analyzing the sequence of *Deny* vs. *Approve* events.
-* **Password Spraying Detection:** Detects low-and-slow attacks by analyzing unique username targets per source IP.
-* **Automated Response:** Simulates "Firewall Block" and "Session Revocation" actions based on detection triggers.
+Events are handled in time order, and a response only affects what comes after it. In the example company, 17 of 82 attack events get through with responses on, against all 82 with them off. No normal events are stopped.
 
-## 📊 Visuals & Results
+The example also includes innocent look-alikes: a shared office address, a VPN user, and someone who refuses two prompts by mistake.
 
-The system successfully identifies simultaneous attack vectors. Below is the generated attack timeline showing the distinct patterns of Password Spraying (vertical wall) vs. Impossible Travel (green gap).
+## Use it on a log
 
-### Mitigation Output
-The system generates an automated audit log upon detection:
-| Threat Detected | Action Taken | Outcome |
-| :--- | :--- | :--- |
-| **Password Spraying** | 🔥 BLOCK IP (Firewall) | Success |
-| **MFA Fatigue** | 🔒 LOCK ACCOUNT | Success |
-| **Impossible Travel** | 🚫 REVOKE SESSION | Success |
+**In the browser:** open a CSV with `time, user, ip, event`, and optionally `lat, lon, city`. It stays on your device. Common column names and wording such as `Login Failed` also work.
 
-## 🛠️ Installation & Usage
+**On the command line:** Python 3.9 or later, nothing to install.
 
-You can run this project locally or in Google Colab.
+```bash
+python mini_soar.py examples/signins.csv --trust 192.0.2.10 --trust 192.0.2.250
+```
 
-### Option 1: Run Locally
-1.  **Clone the repository**
-    ```bash
-    git clone [https://github.com/yourusername/Mini-SOAR.git](https://github.com/yourusername/Mini-SOAR.git)
-    cd Mini-SOAR
-    ```
-2.  **Install Dependencies**
-    ```bash
-    pip install pandas numpy faker matplotlib seaborn
-    ```
-3.  **Run the Engine**
-    ```bash
-    python mini_soar.py
-    ```
+## GitHub does the rest
 
-### Option 2: Run in Google Colab
-Simply copy the code from `mini_soar.py` into a new Google Colab notebook. Ensure you add `!pip install Faker` at the top of the first cell.
+- `.github/workflows/tor.yml` saves the Tor Project's exit address list every day, and the site marks sign-ins that came through Tor.
+- `.github/workflows/test.yml` runs the tests on every push. One checks that the Python tool and the website agree on the same log.
+
+## What changed from the first version
+
+- `mini_soar.py` now runs. It started with a notebook-only command that is not valid Python.
+- Rules count within a time window instead of over the whole log.
+- One refused prompt followed by an approval no longer locks an account.
+- Responses now stop later events, so their effect can be measured. Before, they were only listed.
+
+`Mini_SOAR.pdf` describes the original version.
+
+All people, addresses and events are made up, and nothing is really blocked. After changing files, bump `VERSION` in `sw.js`.

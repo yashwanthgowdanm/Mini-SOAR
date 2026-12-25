@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Mini-SOAR: catch account attacks and respond automatically</title>
+<meta name="description" content="Reads a sign-in log, catches password spraying, MFA fatigue and impossible travel, and shows how much an automatic response would have stopped.">
+<meta property="og:title" content="Mini-SOAR"><meta property="og:description" content="Catch password spraying, MFA fatigue and impossible travel, and see what an automatic response stops.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="css/app.css">
+<style>.inc{border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:10px}.inc+.inc{margin-top:14px}.strip circle{stroke-width:2}</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Mini-SOAR</h1><p>Reads a sign-in log, catches three kinds of account attack, and shows how much an automatic response would have stopped.</p></div></header>
+<main class="wrap">
+  <section aria-labelledby="hD"><h2 id="hD">Log</h2>
+    <div class="bar"><label>Source<select id="src"><option value="demo">Example company, 8 hours</option><option value="quiet">Example company, no attacks</option><option value="own" hidden>Your file</option></select></label><label>Or open a CSV<input type="file" id="file" accept=".csv,.tsv,.txt"></label><button id="next">New example</button><button id="example">Download example CSV</button></div>
+    <p id="state" role="status"></p><div class="facts" id="facts" aria-live="polite"></div></section>
+  <div class="two"><section aria-labelledby="hI"><h2 id="hI">Incidents</h2><div class="key"><span><i style="background:var(--two);border-radius:50%"></i>Got through</span><span><i style="border:2px solid var(--one);border-radius:50%"></i>Stopped by the response</span></div><div id="inc"></div></section>
+  <div class="stack"><section aria-labelledby="hS"><h2 id="hS">Response</h2><label class="ck"><input type="checkbox" id="respond" checked>Respond automatically</label><label>Seconds to respond<input id="delay" type="number" min="0" max="3600" value="5"></label></section>
+  <section><h2>Rules</h2><label>Password spraying: accounts from one address<input id="sprayUsers" type="number" min="2" max="1000" value="10"></label><label>MFA fatigue: refused prompts for one account<input id="mfaDenies" type="number" min="2" max="100" value="5"></label><label>Impossible travel: miles per hour<input id="travelMph" type="number" min="50" max="5000" value="500"></label><p class="mute">The first two count within any 10 minutes. Travel ignores moves under 100 miles.</p></section>
+  <section><h2>Trusted addresses</h2><p>Never act on these. Use it for a shared office or VPN address.</p><div id="trust"></div><form class="bar" id="addT"><label>Address<input id="tIn" class="mono" required placeholder="192.0.2.10"></label><button>Add</button></form></section></div></div>
+  <section aria-labelledby="hA"><div class="bar" style="justify-content:space-between"><h2 id="hA">Action log</h2><button id="save">Save report</button></div><div class="scroll"><table><thead><tr><th>Time</th><th>Attack</th><th>Target</th><th>Action</th></tr></thead><tbody id="audit"></tbody></table></div></section>
+</main>
+<footer class="wrap"><p>Everything runs in your browser, and files you open stay on this device. Responses are simulated: nothing is really blocked.</p><p id="tor"></p><p>Built by Yashwanth Gowda. <a href="https://github.com/yashwanthgowdanm/Mini-SOAR">Source code</a></p></footer>
+<script src="js/engine.js"></script><script src="js/csv.js"></script><script src="js/ui.js"></script><script src="js/app.js"></script>
+</body>
+</html>
